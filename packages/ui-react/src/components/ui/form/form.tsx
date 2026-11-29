@@ -176,10 +176,10 @@ export function FormField<
 }
 
 type ModifiedControllerProps<
-	TExtraRenderProps extends Record<string, unknown>,
 	TFieldValues extends FieldValues,
 	TName extends FieldPath<TFieldValues>,
 	TTransformedValues = TFieldValues,
+	TExtraRenderProps extends Record<string, unknown> = EmptyObject,
 	TControllerProps extends ControllerProps<TFieldValues, TName, TTransformedValues> = ControllerProps<
 		TFieldValues,
 		TName,
@@ -195,17 +195,11 @@ export type FormFieldWithControllerProps<
 	TFieldValues extends FieldValues,
 	TName extends FieldPath<TFieldValues>,
 	TTransformedValues = TFieldValues,
-	TControllerProps extends ControllerProps<TFieldValues, TName, TTransformedValues> = ControllerProps<
-		TFieldValues,
-		TName,
-		TTransformedValues
-	>,
 > = ModifiedControllerProps<
-	{ fieldContext: FieldContextType; fieldProps: ReturnType<typeof getFieldProps> },
 	TFieldValues,
 	TName,
 	TTransformedValues,
-	TControllerProps
+	{ fieldContext: FieldContextType; fieldProps: ReturnType<typeof getFieldProps> }
 >;
 
 export function FormFieldWithController<
@@ -250,20 +244,38 @@ export function FormFieldWithController<
 	);
 }
 
-export type FormFieldBoundControllerProps<TFieldValues extends FieldValues, TTransformedValues> = Omit<
-	ModifiedControllerProps<
-		{ fieldContext: FieldContextType },
+export type FormFieldBoundControllerProps<
+	TFieldValues extends FieldValues,
+	TName extends FieldPath<TFieldValues>,
+	TTransformedValues,
+	TComputedModifiedControllerProps extends ModifiedControllerProps<
 		TFieldValues,
-		FieldPath<TFieldValues>,
-		TTransformedValues
+		TName,
+		TTransformedValues,
+		{ fieldContext: FieldContextType }
+	> = ModifiedControllerProps<
+		TFieldValues,
+		TName,
+		TTransformedValues,
+		{ fieldContext: FieldContextType }
 	>,
-	"control" | "name"
->;
+> = Omit<TComputedModifiedControllerProps, "control" | "name">
+	& (
+		| {
+				control?: never;
+				name?: never;
+		  }
+		| {
+				control?: TComputedModifiedControllerProps["control"];
+				name: TComputedModifiedControllerProps["name"];
+		  }
+	);
 
 export function FormFieldBoundController<
 	TFieldValues extends FieldValues = Record<string, never>,
+	TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
 	TTransformedValues = TFieldValues,
->(props: FormFieldBoundControllerProps<TFieldValues, TTransformedValues>) {
+>(props: FormFieldBoundControllerProps<TFieldValues, TName, TTransformedValues>) {
 	const { render, ...restOfProps } = props;
 
 	const methodsContextValue = useFormContext();
@@ -272,7 +284,7 @@ export function FormFieldBoundController<
 
 	return (
 		<Controller
-			name={fieldContextValue.name as FieldPath<TFieldValues>}
+			name={fieldContextValue.name as TName}
 			control={methodsContextValue.control as Control<TFieldValues, unknown, TTransformedValues>}
 			render={(ctx) => render({ ...ctx, fieldContext: fieldContextValue })}
 			{...restOfProps}
@@ -993,11 +1005,11 @@ export type FormWatchProps<
 		| undefined,
 	TTransformedValues,
 	TComputeValue,
-	TComputedProps extends Omit<
+	TComputedWatchProps extends Omit<
 		WatchProps<TFieldName, TFieldValues, unknown, TTransformedValues, TComputeValue>,
 		"names"
 	> = Omit<WatchProps<TFieldName, TFieldValues, unknown, TTransformedValues, TComputeValue>, "names">,
-> = DiscriminatedRenderProps<TComputedProps["render"]> & Omit<TComputedProps, "render">;
+> = DiscriminatedRenderProps<TComputedWatchProps["render"]> & Omit<TComputedWatchProps, "render">;
 
 export function FormWatch<
 	TFieldValues extends FieldValues = Record<string, unknown>,

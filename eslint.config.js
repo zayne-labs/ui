@@ -11,10 +11,7 @@ export default zayne(
 				},
 			},
 		},
-		typescript: {
-			// tsconfigPath: ["tsconfig.json", "packages/*/tsconfig.json", "apps/*/tsconfig.json"],
-			tsconfigPath: ["**/tsconfig.json"],
-		},
+		typescript: true,
 		tailwindcssBetter: {
 			settings: { entryPoint: "apps/docs/tailwind.css" },
 		},
@@ -45,11 +42,6 @@ export default zayne(
 	"zayne/react/nextjs/rules": (config) => ({
 		...config,
 		ignores: ["apps/docs/content/docs/**/*", "apps/docs/examples/**/*"],
-		files: ["apps/docs/**/*.{ts,tsx}"],
-	}),
-	"zayne/react/refresh/rules": (config) => ({
-		...config,
-		ignores: ["apps/docs/content/docs/**/*"],
 		files: ["apps/docs/**/*.{ts,tsx}"],
 	}),
 });

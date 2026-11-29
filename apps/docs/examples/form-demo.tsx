@@ -22,7 +22,7 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 
 const formSchema = z.object({
-	attachment: z.instanceof(File, { message: "Please upload a file" }).nullable(),
+	attachment: z.instanceof(File, { error: "Please upload a file" }).nullable(),
 	email: z.email("Please enter a valid email"),
 	message: z.string().min(10, "Message must be at least 10 characters"),
 	name: z.string().min(1, "Name is required"),
