@@ -19,6 +19,7 @@ export type {
 	DropZoneAreaProps,
 	DropZoneFileListProps,
 	DropZoneFileItemProgressProps,
+	DropZoneFileItemSizeProps,
 } from "@zayne-labs/ui-react/ui/drop-zone";
 
 export type {

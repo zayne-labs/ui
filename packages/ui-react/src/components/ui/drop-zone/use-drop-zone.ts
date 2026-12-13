@@ -257,11 +257,19 @@ export const useDropZone = (props?: UseDropZoneProps): UseDropZoneResult => {
 
 	const getFileItemProgressProps: DropZonePropGetters["getFileItemProgressProps"] = useCallback(
 		(innerProps) => {
-			const { unstyled = globalUnstyled, variant = "linear", ...restOfInnerProps } = innerProps;
+			const {
+				progress,
+				unstyled = globalUnstyled,
+				variant = "linear",
+				...restOfInnerProps
+			} = innerProps;
 
 			return {
 				...getDropZoneScopeAttrs("file-item-progress"),
 				...restOfInnerProps,
+				"aria-valuemax": 100,
+				"aria-valuemin": 0,
+				"aria-valuenow": progress,
 				role: "progressbar",
 				...(!unstyled && {
 					className: cnMerge(
@@ -331,6 +339,16 @@ export const useDropZone = (props?: UseDropZoneProps): UseDropZoneResult => {
 		[globalUnstyled]
 	);
 
+	const getFileItemNameProps: DropZonePropGetters["getFileItemNameProps"] = useCallback(
+		(innerProps) => ({ ...getDropZoneScopeAttrs("file-item-name"), ...innerProps }),
+		[]
+	);
+
+	const getFileItemSizeProps: DropZonePropGetters["getFileItemSizeProps"] = useCallback(
+		(innerProps) => ({ ...getDropZoneScopeAttrs("file-item-size"), ...innerProps }),
+		[]
+	);
+
 	const getFileItemClearProps: DropZonePropGetters["getFileItemClearProps"] = useCallback(
 		(innerProps) => {
 			const isDisabled = innerProps.disabled ?? disabled;
@@ -354,9 +372,11 @@ export const useDropZone = (props?: UseDropZoneProps): UseDropZoneResult => {
 				getFileItemClearProps,
 				getFileItemDeleteProps,
 				getFileItemMetadataProps,
+				getFileItemNameProps,
 				getFileItemPreviewProps,
 				getFileItemProgressProps,
 				getFileItemProps,
+				getFileItemSizeProps,
 				getFileListProps,
 				getInputProps,
 				getRootProps,
@@ -367,9 +387,11 @@ export const useDropZone = (props?: UseDropZoneProps): UseDropZoneResult => {
 			getFileItemClearProps,
 			getFileItemDeleteProps,
 			getFileItemMetadataProps,
+			getFileItemNameProps,
 			getFileItemPreviewProps,
 			getFileItemProgressProps,
 			getFileItemProps,
+			getFileItemSizeProps,
 			getFileListProps,
 			getInputProps,
 			getRootProps,

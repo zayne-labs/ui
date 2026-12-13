@@ -80,15 +80,24 @@ export interface PartProps {
 		input: SharedInputProps & PartProps["fileItemMetadata"]["output"];
 		output: RecordForDataAttr & InferProps<"div">;
 	};
+	fileItemName: {
+		input: PartProps["fileItemName"]["output"];
+		output: RecordForDataAttr & InferProps<"p">;
+	};
 	fileItemPreview: {
 		input: SharedInputProps & PartProps["fileItemPreview"]["output"];
 		output: RecordForDataAttr & InferProps<"span">;
 	};
 	fileItemProgress: {
 		input: SharedInputProps & {
+			progress?: FileState["progress"];
 			variant?: "circular" | "fill" | "linear";
 		} & PartProps["fileItemProgress"]["output"];
 		output: RecordForDataAttr & InferProps<"span">;
+	};
+	fileItemSize: {
+		input: PartProps["fileItemSize"]["output"];
+		output: RecordForDataAttr & InferProps<"p">;
 	};
 	fileList: {
 		input: SharedInputProps & {

@@ -48,7 +48,7 @@ export function CardTitle<TElement extends React.ElementType = "h3">(
 			data-slot="card-title"
 			data-scope="card"
 			data-part="title"
-			className={cnMerge("leading-none font-semibold", className)}
+			className={cnMerge("font-semibold", className)}
 			{...restOfProps}
 		/>
 	);

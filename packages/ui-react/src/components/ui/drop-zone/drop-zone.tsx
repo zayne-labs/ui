@@ -343,9 +343,13 @@ type StrictExtract<TUnion, TPick extends TUnion> = Extract<TUnion, TPick>;
 
 export type DropZoneFileItemProgressProps = {
 	asChild?: boolean;
+	/**
+	 * Replaces the built-in progress visual, e.g. to render the percentage as text
+	 */
+	children?: React.ReactNode | ((context: Pick<FileItemContextType, "fileState">) => React.ReactNode);
 	forceMount?: boolean;
 	size?: number;
-} & PartInputProps["fileItemProgress"]
+} & Omit<PartInputProps["fileItemProgress"], "children" | "progress">
 	& (
 		| {
 				classNames?: { svgCircleOne?: string; svgCircleTwo?: string; svgRoot?: string };
@@ -367,6 +371,7 @@ export function DropZoneFileItemProgress<TElement extends React.ElementType = "s
 	const {
 		as: Element = "span",
 		asChild,
+		children,
 		className,
 		classNames: classNamesProp,
 		forceMount = false,
@@ -389,7 +394,13 @@ export function DropZoneFileItemProgress<TElement extends React.ElementType = "s
 
 	const Component = asChild ? Slot.Root : Element;
 
-	const componentProps = propGetters.getFileItemProgressProps({ variant, ...restOfProps });
+	const componentProps = propGetters.getFileItemProgressProps({
+		progress: fileState.progress,
+		variant,
+		...restOfProps,
+	});
+
+	const resolvedChildren = isFunction(children) ? children({ fileState }) : children;
 
 	return (
 		<Presence
@@ -399,6 +410,7 @@ export function DropZoneFileItemProgress<TElement extends React.ElementType = "s
 		>
 			<Component className={cnMerge("inline-block", className)} {...componentProps}>
 				<Switch.Root>
+					<Switch.Match when={resolvedChildren}>{resolvedChildren}</Switch.Match>
 					<Switch.Match when={variant === "circular"}>
 						{() => {
 							const circumference = 2 * Math.PI * ((size - 4) / 2);
@@ -723,26 +735,24 @@ export function DropZoneFileItemMetadata(props: DropZoneFileItemMetadataProps) {
 	const getDefaultMetadataChildren = () => {
 		return (
 			<>
-				<p
+				<DropZoneFileItemName
+					fileState={fileState}
 					className={cnMerge(
 						"truncate",
 						size === "default" && "text-[14px] font-medium",
 						size === "sm" && "text-[13px] leading-snug",
 						classNames?.name
 					)}
-				>
-					{fileState.file.name}
-				</p>
-				<p
+				/>
+				<DropZoneFileItemSize
+					fileState={fileState}
 					className={cnMerge(
 						"truncate text-zu-muted-foreground",
 						size === "default" && "text-[12px]",
 						size === "sm" && "text-[11px] leading-snug",
 						classNames?.size
 					)}
-				>
-					{isNumber(fileState.file.size) && formatBytes(fileState.file.size)}
-				</p>
+				/>
 				{fileState.error && (
 					<p className="text-[12px] text-zu-destructive">{fileState.error.message}</p>
 				)}
@@ -753,6 +763,63 @@ export function DropZoneFileItemMetadata(props: DropZoneFileItemMetadataProps) {
 	return (
 		<Component {...propGetters.getFileItemMetadataProps(restOfProps)}>
 			{resolvedChildren ?? getDefaultMetadataChildren()}
+		</Component>
+	);
+}
+
+export type DropZoneFileItemNameProps = Partial<Pick<FileItemContextType, "fileState">> & {
+	asChild?: boolean;
+} & PartInputProps["fileItemName"];
+
+export function DropZoneFileItemName<TElement extends React.ElementType = "p">(
+	props: PolymorphicPropsStrict<TElement, DropZoneFileItemNameProps>
+) {
+	const { as: Element = "p", asChild, fileState: fileStateProp, ...restOfProps } = props;
+
+	const fileItemContextValue = useFileItemContext();
+
+	const { propGetters } = useDropZoneRootContext();
+
+	const fileState = fileStateProp ?? fileItemContextValue?.fileState;
+
+	if (!fileState) {
+		return null;
+	}
+
+	const Component = asChild ? Slot.Root : Element;
+
+	return <Component {...propGetters.getFileItemNameProps(restOfProps)}>{fileState.file.name}</Component>;
+}
+
+export type DropZoneFileItemSizeProps = Partial<Pick<FileItemContextType, "fileState">> & {
+	asChild?: boolean;
+	/**
+	 * Decimal places for the formatted size
+	 * @default 2
+	 */
+	decimals?: number;
+} & PartInputProps["fileItemSize"];
+
+export function DropZoneFileItemSize<TElement extends React.ElementType = "p">(
+	props: PolymorphicPropsStrict<TElement, DropZoneFileItemSizeProps>
+) {
+	const { as: Element = "p", asChild, decimals, fileState: fileStateProp, ...restOfProps } = props;
+
+	const fileItemContextValue = useFileItemContext();
+
+	const { propGetters } = useDropZoneRootContext();
+
+	const fileState = fileStateProp ?? fileItemContextValue?.fileState;
+
+	if (!fileState) {
+		return null;
+	}
+
+	const Component = asChild ? Slot.Root : Element;
+
+	return (
+		<Component {...propGetters.getFileItemSizeProps(restOfProps)}>
+			{isNumber(fileState.file.size) && formatBytes(fileState.file.size, decimals)}
 		</Component>
 	);
 }

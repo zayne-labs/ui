@@ -43,6 +43,23 @@ function FileUpload() {
 }
 ```
 
+## Custom File Details
+
+`FileItemMetadata` renders the name and size stacked. To lay them out yourself, compose `FileItemName` and `FileItemSize`, which read the file from the surrounding `FileItem`. Passing children to `FileItemProgress` replaces the built-in visual, so the percentage can be rendered as text (pair it with `unstyled` to drop the variant's bar styles).
+
+```tsx
+<DropZone.FileItem fileState={fileState}>
+	<p>
+		<DropZone.FileItemName as="span" />
+		<DropZone.FileItemSize as="span" decimals={1} />
+	</p>
+
+	<DropZone.FileItemProgress unstyled={true}>
+		{({ fileState }) => `${fileState.progress}%`}
+	</DropZone.FileItemProgress>
+</DropZone.FileItem>
+```
+
 ## Component Source
 
 <ComponentSource
@@ -64,6 +81,9 @@ function FileUpload() {
 	</Accordion>
 	<Accordion title="DropZone.FileItemProgress">
 		<auto-type-table path="../../../lib/ui-options.ts" name="DropZoneFileItemProgressProps" />
+	</Accordion>
+	<Accordion title="DropZone.FileItemSize">
+		<auto-type-table path="../../../lib/ui-options.ts" name="DropZoneFileItemSizeProps" />
 	</Accordion>
 </Accordions>
 

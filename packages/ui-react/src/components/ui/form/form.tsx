@@ -262,12 +262,12 @@ export type FormFieldBoundControllerProps<
 > = Omit<TComputedModifiedControllerProps, "control" | "name">
 	& (
 		| {
-				control?: never;
-				name?: never;
+				control: TComputedModifiedControllerProps["control"];
+				name: TComputedModifiedControllerProps["name"];
 		  }
 		| {
-				control?: TComputedModifiedControllerProps["control"];
-				name: TComputedModifiedControllerProps["name"];
+				control?: never;
+				name?: never;
 		  }
 	);
 
