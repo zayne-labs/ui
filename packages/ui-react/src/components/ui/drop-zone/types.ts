@@ -41,6 +41,10 @@ export interface FileState {
 	progress: number;
 	/**
 	 *  Status of the file upload
+	 *  - `idle`: added without an `onUpload` handler, so it hasn't been sent anywhere
+	 *  - `uploading`: added with an `onUpload` handler and not yet resolved
+	 *  - `success`: uploaded, or passed in through `initialFiles`
+	 *  - `error`: the upload failed
 	 */
 	status: "error" | "idle" | "success" | "uploading";
 }

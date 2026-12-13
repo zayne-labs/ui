@@ -109,6 +109,19 @@ function FileUpload() {
 }
 ```
 
+## File Status
+
+Each file's `status` tracks where it is in the upload:
+
+| Status      | When                                                                       |
+| :---------- | :------------------------------------------------------------------------- |
+| `idle`      | Added without an `onUpload` handler, so it hasn't been sent anywhere.      |
+| `uploading` | Added with an `onUpload` handler, until it calls `onSuccess` or `onError`. |
+| `success`   | `onSuccess` was called, or the file was passed in through `initialFiles`.  |
+| `error`     | `onError` was called or `onUpload` threw.                                  |
+
+`FileItemProgress` only renders while a file is `uploading`.
+
 ## Data Attributes
 
 | Attribute        | Applied To              | Description                                           |

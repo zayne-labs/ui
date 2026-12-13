@@ -61,8 +61,8 @@ export const createDropZoneStore = (storeContext: StoreContext) => {
 		file: fileMeta,
 		id: fileMeta.id,
 		preview: fileMeta.url,
-		progress: 0,
-		status: "idle",
+		progress: 100,
+		status: "success",
 	}));
 
 	const store = createStore<DropZoneStore>((set, get) => ({
@@ -113,7 +113,7 @@ export const createDropZoneStore = (storeContext: StoreContext) => {
 					id: generateFileID(file),
 					preview: createObjectURL(file, disablePreviewGenForNonImageFiles),
 					progress: 0,
-					status: "idle",
+					status: onUpload ? "uploading" : "idle",
 				}));
 
 				const resolvedFileStateArray =
@@ -195,12 +195,7 @@ export const createDropZoneStore = (storeContext: StoreContext) => {
 
 				const { actions } = get();
 
-				if (!onUpload) {
-					for (const fileState of newFileStateArray) {
-						actions.updateFileState({ fileStateOrID: fileState, progress: 100, status: "success" });
-					}
-					return;
-				}
+				if (!onUpload) return;
 
 				try {
 					await onUpload({

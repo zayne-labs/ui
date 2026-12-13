@@ -404,7 +404,7 @@ export function DropZoneFileItemProgress<TElement extends React.ElementType = "s
 
 	return (
 		<Presence
-			present={fileState.progress !== 100}
+			present={fileState.status === "uploading"}
 			forceMount={forceMount}
 			className="data-[animation-phase=exit]:animate-progress-out"
 		>
